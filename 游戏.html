@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>肾结石预防科普小游戏 - 手机优化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3498db',
+                        secondary: '#2ecc71',
+                        danger: '#e74c3c',
+                        warning: '#f39c12',
+                        info: '#1abc9c',
+                        light: '#f8f9fa',
+                        dark: '#343a40'
+                    },
+                    animation: {
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(4px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .stone {
+                position: absolute;
+                background-color: #f39c12;
+                border-radius: 50%;
+                width: 20px;
+                height: 20px;
+                z-index: 10;
+            }
+            .food-item {
+                transition: all 0.2s ease;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .food-item-selected {
+                @apply ring-4 ring-yellow-400 scale-105 shadow-xl;
+            }
+            .drop-zone-active {
+                @apply bg-blue-50 border-blue-400 scale-[1.02];
+            }
+            .correct-answer {
+                background-color: rgba(46, 204, 113, 0.2);
+                border-color: #2ecc71;
+            }
+            .wrong-answer {
+                background-color: rgba(231, 76, 60, 0.2);
+                border-color: #e74c3c;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-blue-100 to-blue-200 min-h-screen font-sans">
+    <div id="game-container" class="container mx-auto px-2 py-4 max-w-4xl">
+        
+        <header class="text-center mb-6">
+            <h1 class="text-2xl md:text-4xl font-bold text-primary mb-1">肾结石预防挑战</h1>
+            <p class="text-sm text-gray-600 px-4">保护肾脏健康，从互动学习开始</p>
+        </header>
+
+        <div id="game-main" class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <div class="flex flex-col gap-4 mb-8">
+                <button id="start-game" class="bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex justify-center items-center text-lg">
+                    <i class="fa fa-play mr-2"></i> 进入关卡
+                </button>
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="show-info" class="bg-info text-white font-bold py-3 rounded-xl flex justify-center items-center">
+                        <i class="fa fa-info-circle mr-2"></i> 肾医科普
+                    </button>
+                    <button id="show-score" class="bg-warning text-white font-bold py-3 rounded-xl flex justify-center items-center">
+                        <i class="fa fa-trophy mr-2"></i> 成就榜
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+                <h2 class="text-lg font-bold text-primary mb-2">💡 游戏小目标</h2>
+                <p class="text-sm text-gray-700 leading-relaxed">肾结石虽痛，但可预防！通过水分、饮食、运动、知识及实战5大关卡，赢取“肾脏守护者”勋章。</p>
+            </div>
+        </div>
+
+        <div id="info-page" class="bg-white rounded-2xl shadow-xl p-6 hidden">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <h2 class="text-xl font-bold text-primary">肾结石微课堂</h2>
+                <button id="back-from-info" class="text-gray-500 text-2xl"><i class="fa fa-times-circle"></i></button>
+            </div>
+            <div class="space-y-6 text-sm md:text-base">
+                <section>
+                    <h3 class="font-bold text-gray-800 mb-2">什么是肾结石？</h3>
+                    <p class="text-gray-600">简单说，就是尿液里的矿物质“析出”结晶了。像水垢一样，越浓的尿越容易长结石。</p>
+                </section>
+                <section class="bg-red-50 p-3 rounded-lg">
+                    <h3 class="font-bold text-red-800 mb-2">典型症状</h3>
+                    <p class="text-red-700">突然的腰腹剧痛、恶心、甚至尿里带血。</p>
+                </section>
+                <button class="w-full py-3 border-2 border-primary text-primary font-bold rounded-xl" onclick="backToMain()">我知道了</button>
+            </div>
+        </div>
+
+        <div id="game-page" class="bg-white rounded-2xl shadow-xl p-4 md:p-6 hidden">
+            <div class="flex justify-between items-center mb-4 border-b pb-4">
+                <div>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">关卡 <span id="current-level">1</span>/5</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-blue-500 font-bold"><i class="fa fa-tint"></i> <span id="water-level">100</span></span>
+                    <button id="back-from-game" class="text-gray-400 px-2"><i class="fa fa-sign-out"></i></button>
+                </div>
+            </div>
+
+            <div id="game-content" class="min-h-[350px]">
+                <div id="level-1" class="game-level">
+                    <div class="text-center mb-6">
+                        <h3 class="text-lg font-bold">任务：狂喝水稀释尿液</h3>
+                        <p class="text-xs text-gray-500">点击水瓶填满水杯</p>
+                    </div>
+                    <div class="flex justify-center mb-8">
+                        <div class="relative w-24 h-40 bg-gray-100 border-4 border-blue-200 rounded-b-3xl overflow-hidden">
+                            <div id="water-fill" class="absolute bottom-0 w-full bg-blue-400 transition-all duration-300" style="height: 0%"></div>
+                        </div>
+                    </div>
+                    <button id="drink-water" class="w-full bg-blue-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">
+                        点我喝水 💧
+                    </button>
+                </div>
+
+                <div id="level-2" class="game-level hidden">
+                    <div class="text-center mb-4">
+                        <h3 class="text-lg font-bold">饮食红黑榜</h3>
+                        <p class="text-xs text-gray-500">先点食物，再点下方对应的分类框</p>
+                    </div>
+                    
+                    <div id="food-pool" class="flex flex-wrap justify-center gap-3 mb-6 bg-gray-50 p-4 rounded-xl">
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="spinach" data-type="bad">
+                            <span class="text-2xl">🥬</span><p class="text-[10px]">菠菜(草酸)</p>
+                        </div>
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="lemon" data-type="good">
+                            <span class="text-2xl">🍋</span><p class="text-[10px]">柠檬(枸橼酸)</p>
+                        </div>
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="liver" data-type="bad">
+                            <span class="text-2xl">🥩</span><p class="text-[10px]">动物内脏</p>
+                        </div>
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="tomato" data-type="good">
+                            <span class="text-2xl">🍅</span><p class="text-[10px]">番茄</p>
+                        </div>
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="soda" data-type="bad">
+                            <span class="text-2xl">🥤</span><p class="text-[10px]">甜饮料</p>
+                        </div>
+                        <div class="food-item bg-white p-2 rounded-lg shadow text-center w-20" data-food="water" data-type="good">
+                            <span class="text-2xl">🥛</span><p class="text-[10px]">白开水</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                        <div id="zone-good" class="drop-zone border-2 border-dashed border-green-300 rounded-xl p-4 text-center min-h-[80px]" data-target="good">
+                            <h4 class="text-green-600 font-bold text-sm">✅ 推荐多吃</h4>
+                            <div class="flex flex-wrap gap-2 mt-2 justify-center"></div>
+                        </div>
+                        <div id="zone-bad" class="drop-zone border-2 border-dashed border-red-300 rounded-xl p-4 text-center min-h-[80px]" data-target="bad">
+                            <h4 class="text-red-600 font-bold text-sm">❌ 建议少吃</h4>
+                            <div class="flex flex-wrap gap-2 mt-2 justify-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="level-3" class="game-level hidden">
+                    <div class="text-center mb-6">
+                        <h3 class="text-lg font-bold">跳跃运动大挑战</h3>
+                        <p class="text-xs text-gray-500">快速连按按钮，让结石随运动排出！</p>
+                    </div>
+                    <div class="flex justify-center mb-6">
+                        <div id="exercise-box" class="w-full h-32 bg-orange-50 rounded-2xl flex items-center justify-center relative overflow-hidden">
+                            <div id="runner" class="text-4xl transition-all duration-100">🏃</div>
+                            <div id="progress-hint" class="absolute bottom-2 text-[10px] text-orange-400 font-bold">进度：0/20</div>
+                        </div>
+                    </div>
+                    <button id="jump-btn" class="w-full bg-orange-500 text-white font-bold py-5 rounded-2xl shadow-lg active:scale-90 transition-all">
+                        点击跳跃！
+                    </button>
+                </div>
+
+                <div id="level-4" class="game-level hidden">
+                    <div class="bg-purple-50 p-4 rounded-xl mb-6">
+                        <h3 id="quiz-question" class="font-bold text-purple-800 mb-4">加载中...</h3>
+                        <div id="quiz-options" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <div id="level-5" class="game-level hidden">
+                    <div id="battle-field" class="w-full h-64 bg-slate-800 rounded-2xl relative overflow-hidden mb-4">
+                        <div class="absolute top-4 left-1/2 -translate-x-1/2 text-4xl">💎</div>
+                        <div id="hp-bar" class="absolute top-2 left-2 right-2 h-2 bg-gray-700 rounded-full">
+                            <div id="hp-fill" class="h-full bg-green-500 rounded-full transition-all" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="def-1" class="bg-blue-500 text-white py-3 rounded-lg text-sm">喝水冲刷</button>
+                        <button id="def-2" class="bg-green-500 text-white py-3 rounded-lg text-sm">跳跃排出</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="level-success" class="hidden fixed inset-x-4 top-1/4 bg-white border-2 border-secondary rounded-2xl p-6 shadow-2xl z-50 text-center animate-bounce-slow">
+                <div class="text-5xl mb-4">🎉</div>
+                <h3 class="text-xl font-bold text-secondary mb-2">过关啦！</h3>
+                <p id="success-msg" class="text-sm text-gray-600 mb-6 px-4"></p>
+                <button onclick="nextLevel()" class="w-full bg-secondary text-white font-bold py-3 rounded-xl">进入下一关</button>
+            </div>
+        </div>
+
+        <div id="score-page" class="bg-white rounded-2xl shadow-xl p-6 hidden">
+            <h2 class="text-xl font-bold text-primary mb-6">我的荣耀收藏</h2>
+            <div id="badge-grid" class="grid grid-cols-2 gap-4 mb-8">
+                </div>
+            <button onclick="backToMain()" class="w-full py-4 bg-gray-100 rounded-xl font-bold">返回主页</button>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            level: 1,
+            water: 100,
+            badges: [],
+            selectedFood: null
+        };
+
+        // 页面切换
+        function showPage(id) {
+            ['game-main', 'info-page', 'game-page', 'score-page'].forEach(p => document.getElementById(p).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function backToMain() { showPage('game-main'); }
+
+        // 初始化游戏
+        document.getElementById('start-game').onclick = () => {
+            state.level = 1;
+            showPage('game-page');
+            initLevel();
+        };
+
+        document.getElementById('show-info').onclick = () => showPage('info-page');
+        document.getElementById('back-from-info').onclick = backToMain;
+        document.getElementById('back-from-game').onclick = backToMain;
+        document.getElementById('show-score').onclick = () => {
+            showPage('score-page');
+            renderBadges();
+        };
+
+        function initLevel() {
+            document.querySelectorAll('.game-level').forEach(l => l.classList.add('hidden'));
+            document.getElementById(`level-${state.level}`).classList.remove('hidden');
+            document.getElementById('current-level').innerText = state.level;
+            document.getElementById('level-success').classList.add('hidden');
+
+            if (state.level === 1) initLevel1();
+            if (state.level === 2) initLevel2();
+            if (state.level === 3) initLevel3();
+            if (state.level === 4) initLevel4();
+            if (state.level === 5) initLevel5();
+        }
+
+        // --- 第一关：饮水逻辑 ---
+        function initLevel1() {
+            let fill = 0;
+            const bar = document.getElementById('water-fill');
+            document.getElementById('drink-water').onclick = () => {
+                fill += 15;
+                bar.style.height = Math.min(fill, 100) + '%';
+                if (fill >= 90) {
+                    showSuccess("每天饮水2.5L-3L，是预防结石最简单有效的方法！");
+                    state.badges.push('饮水达人');
+                }
+            };
+        }
+
+        // --- 第二关：饮食逻辑 (适配手机点击) ---
+        function initLevel2() {
+            const foods = document.querySelectorAll('#level-2 .food-item');
+            const zones = document.querySelectorAll('#level-2 .drop-zone');
+            let correctCount = 0;
+
+            foods.forEach(f => {
+                f.onclick = () => {
+                    foods.forEach(el => el.classList.remove('food-item-selected'));
+                    f.classList.add('food-item-selected');
+                    state.selectedFood = f;
+                };
+            });
+
+            zones.forEach(z => {
+                z.onclick = () => {
+                    if (!state.selectedFood) return;
+                    
+                    const isCorrect = state.selectedFood.dataset.type === z.dataset.target;
+                    if (isCorrect) {
+                        const clone = state.selectedFood.cloneNode(true);
+                        clone.classList.remove('food-item-selected');
+                        clone.onclick = null;
+                        z.querySelector('div').appendChild(clone);
+                        state.selectedFood.classList.add('invisible', 'pointer-events-none');
+                        state.selectedFood = null;
+                        correctCount++;
+                        if (correctCount >= 6) {
+                            showSuccess("少吃高草酸、高嘌呤食物，多喝水，结石绕着走！");
+                            state.badges.push('饮食专家');
+                        }
+                    } else {
+                        state.selectedFood.classList.add('animate-shake');
+                        setTimeout(() => state.selectedFood.classList.remove('animate-shake'), 500);
+                    }
+                };
+            });
+        }
+
+        // --- 第三关：运动逻辑 ---
+        function initLevel3() {
+            let jumps = 0;
+            const runner = document.getElementById('runner');
+            const hint = document.getElementById('progress-hint');
+            document.getElementById('jump-btn').onclick = () => {
+                jumps++;
+                runner.style.transform = `translateY(-30px)`;
+                setTimeout(() => runner.style.transform = `translateY(0)`, 100);
+                hint.innerText = `进度：${jumps}/20`;
+                if (jumps >= 20) {
+                    showSuccess("跳跃运动能辅助微小结石排出，每天坚持30分钟有氧运动吧！");
+                    state.badges.push('运动达人');
+                }
+            };
+        }
+
+        // --- 第四关：问答逻辑 ---
+        function initLevel4() {
+            const q = { 
+                txt: "发现肾结石后，以下哪种做法最正确？", 
+                ops: ["不痛就不管它", "猛喝白开水加运动", "只吃药不复查"],
+                ans: 1 
+            };
+            document.getElementById('quiz-question').innerText = q.txt;
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            q.ops.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 bg-white border-2 rounded-xl text-left text-sm";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (idx === q.ans) {
+                        btn.classList.add('border-green-500', 'bg-green-50');
+                        setTimeout(() => {
+                            showSuccess("聪明！大量饮水配合运动是预防和治疗小结石的黄金法则。");
+                            state.badges.push('知识达人');
+                        }, 500);
+                    } else {
+                        btn.classList.add('border-red-500', 'animate-shake');
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- 第五关：简化版守卫战 ---
+        function initLevel5() {
+            let hp = 100;
+            const timer = setInterval(() => {
+                hp -= 2;
+                document.getElementById('hp-fill').style.width = hp + '%';
+                if (hp <= 0) {
+                    clearInterval(timer);
+                    showSuccess("你已掌握所有预防秘籍，正式成为肾脏守护者！");
+                    state.badges.push('肾脏守护者');
+                }
+            }, 500);
+            
+            const heal = () => { hp = Math.min(hp + 10, 100); };
+            document.getElementById('def-1').onclick = heal;
+            document.getElementById('def-2').onclick = heal;
+        }
+
+        function showSuccess(msg) {
+            document.getElementById('success-msg').innerText = msg;
+            document.getElementById('level-success').classList.remove('hidden');
+        }
+
+        function nextLevel() {
+            if (state.level < 5) {
+                state.level++;
+                initLevel();
+            } else {
+                showPage('score-page');
+                renderBadges();
+            }
+        }
+
+        function renderBadges() {
+            const container = document.getElementById('badge-grid');
+            container.innerHTML = '';
+            const all = ['饮水达人', '饮食专家', '运动达人', '知识达人', '肾脏守护者'];
+            all.forEach(b => {
+                const active = state.badges.includes(b);
+                container.innerHTML += `
+                    <div class="p-4 rounded-xl border-2 ${active ? 'border-primary bg-blue-50' : 'border-gray-100 opacity-40'} text-center text-xs">
+                        <div class="text-3xl mb-2">${active ? '🏅' : '🔒'}</div>
+                        <div class="font-bold">${b}</div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
